@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>FloodTwin | Urban Flood Command Center</title>
+
+
+    <!-- Leaflet -->
+
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    >
+
+
+    <!-- Leaflet Heatmap -->
+
+    <script
+        src="https://cdn.jsdelivr.net/npm/leaflet.heat@0.2.0/dist/leaflet-heat.js">
+    </script>
+
+
+    <!-- Main stylesheet -->
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+
+</head>
+
+
+<body>
+
+<div class="app">
+
+
+    <!-- ==================================================
+         SIDEBAR
+    =================================================== -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+
+            <div class="logo">
+                🌊
+            </div>
+
+            <div>
+
+                <h1>FloodTwin</h1>
+
+                <p>
+                    Urban Flood Intelligence
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="system-status">
+
+            <span class="status-dot"></span>
+
+            SYSTEM ONLINE
+
+        </div>
+
+
+        <div class="demo-banner">
+
+            <strong>DEMO / SIMULATION</strong>
+
+            <span>
+                Modelled data for hackathon demonstration
+            </span>
+
+        </div>
+
+
+        <!-- Rainfall -->
+
+        <div class="sidebar-section">
+
+            <h3>
+                RAINFALL SIMULATOR
+            </h3>
+
+            <div class="rain-value">
+
+                <span id="rainValue">
+                    50
+                </span>
+
+                <small>
+                    mm/hr
+                </small>
+
+            </div>
+
+
+            <input
+                id="rainSlider"
+                type="range"
+                min="0"
+                max="150"
+                value="50"
+            >
+
+
+            <div class="range-labels">
+
+                <span>0</span>
+
+                <span>75</span>
+
+                <span>150</span>
+
+            </div>
+
+        </div>
+
+
+        <!-- Forecast -->
+
+        <div class="sidebar-section">
+
+            <h3>
+                FORECAST WINDOW
+            </h3>
+
+            <div class="forecast-buttons">
+
+                <button
+                    class="forecast-btn active"
+                    data-time="30"
+                >
+                    30m
+                </button>
+
+                <button
+                    class="forecast-btn"
+                    data-time="60"
+                >
+                    60m
+                </button>
+
+                <button
+                    class="forecast-btn"
+                    data-time="120"
+                >
+                    120m
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- Map Layers -->
+
+        <div class="sidebar-section">
+
+            <h3>
+                MAP LAYERS
+            </h3>
+
+
+            <label class="toggle-row">
+
+                <input
+                    type="checkbox"
+                    id="drainToggle"
+                    checked
+                >
+
+                <span>
+                    Drainage Network
+                </span>
+
+            </label>
+
+
+            <label class="toggle-row">
+
+                <input
+                    type="checkbox"
+                    id="heatToggle"
+                    checked
+                >
+
+                <span>
+                    Flood Risk Heatmap
+                </span>
+
+            </label>
+
+
+            <label class="toggle-row">
+
+                <input
+                    type="checkbox"
+                    id="routeToggle"
+                >
+
+                <span>
+                    Safe Route
+                </span>
+
+            </label>
+
+        </div>
+
+
+        <!-- Risk legend -->
+
+        <div class="sidebar-section">
+
+            <h3>
+                RISK LEVEL
+            </h3>
+
+            <div class="legend-item">
+                <span class="legend-color green"></span>
+                LOW
+            </div>
+
+            <div class="legend-item">
+                <span class="legend-color yellow"></span>
+                MODERATE
+            </div>
+
+            <div class="legend-item">
+                <span class="legend-color orange"></span>
+                HIGH
+            </div>
+
+            <div class="legend-item">
+                <span class="legend-color red"></span>
+                CRITICAL
+            </div>
+
+        </div>
+
+
+        <div class="sidebar-bottom">
+
+            <div class="sidebar-note">
+
+                <strong>
+                    Digital Twin
+                </strong>
+
+                <p>
+                    Rainfall → Drainage → Flood Risk
+                </p>
+
+            </div>
+
+        </div>
+
+    </aside>
+
+
+
+    <!-- ==================================================
+         MAIN CONTENT
+    =================================================== -->
+
+    <main class="main">
+
+
+        <!-- Header -->
+
+        <header class="topbar">
+
+            <div>
+
+                <div class="eyebrow">
+                    MUNICIPAL FLOOD COMMAND CENTER
+                </div>
+
+                <h2>
+                    FloodTwin Dashboard
+                </h2>
+
+                <p>
+                    Predict • Visualize • Respond
+                </p>
+
+            </div>
+
+
+            <div class="topbar-right">
+
+                <div class="live-clock">
+
+                    <span class="clock-dot"></span>
+
+                    <span id="liveClock">
+                        --:--:--
+                    </span>
+
+                </div>
+
+
+                <div class="updated">
+
+                    Updated:
+                    <strong id="updatedTime">
+                        --
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </header>
+
+
+
+        <!-- ==================================================
+             KPI CARDS
+        =================================================== -->
+
+        <section class="stats">
+
+
+            <div class="stat-card">
+
+                <div class="stat-icon">
+                    🌧️
+                </div>
+
+                <div>
+
+                    <span>
+                        RAINFALL
+                    </span>
+
+                    <strong>
+                        <span id="rainfallStat">
+                            50
+                        </span>
+                        <small>mm/hr</small>
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <div class="stat-card critical-card">
+
+                <div class="stat-icon">
+                    🔴
+                </div>
+
+                <div>
+
+                    <span>
+                        CRITICAL DRAINS
+                    </span>
+
+                    <strong id="criticalCount">
+                        0
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <div class="stat-card high-card">
+
+                <div class="stat-icon">
+                    🟠
+                </div>
+
+                <div>
+
+                    <span>
+                        HIGH RISK
+                    </span>
+
+                    <strong id="highCount">
+                        0
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <div class="stat-card flood-card">
+
+                <div class="stat-icon">
+                    🌊
+                </div>
+
+                <div>
+
+                    <span>
+                        FLOOD ZONES
+                    </span>
+
+                    <strong id="floodZoneCount">
+                        0
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+        </section>
+
+
+
+        <!-- ==================================================
+             MAP
+        =================================================== -->
+
+        <section class="map-card">
+
+            <div class="section-header">
+
+                <div>
+
+                    <div class="section-title-row">
+
+                        <h3>
+                            Digital Twin Map
+                        </h3>
+
+                        <span class="simulation-pill">
+                            SIMULATION
+                        </span>
+
+                    </div>
+
+                    <p>
+                        Real-time model of drainage stress
+                        and predicted flood accumulation
+                    </p>
+
+                </div>
+
+
+                <div class="map-controls">
+
+                    <button
+                        id="locateButton"
+                        class="small-button"
+                    >
+                        📍 Center
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <div id="map"></div>
+
+
+            <div class="map-footer">
+
+                <span>
+                    💧 Moving particles represent simulated water flow
+                </span>
+
+                <span>
+                    Click a drain for details
+                </span>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- ==================================================
+             INTELLIGENCE GRID
+        =================================================== -->
+
+        <section class="intelligence-grid">
+
+
+            <!-- Flood Forecast -->
+
+            <div class="panel">
+
+                <div class="panel-header">
+
+                    <div>
+
+                        <h3>
+                            ⏱ Flood Nowcast
+                        </h3>
+
+                        <p>
+                            Predicted network stress
+                        </p>
+
+                    </div>
+
+                    <span class="panel-badge">
+                        120 MIN
+                    </span>
+
+                </div>
+
+
+                <div id="forecastContainer"></div>
+
+
+                <div class="forecast-note">
+
+                    Forecast values are generated by
+                    the FloodTwin demonstration model.
+
+                </div>
+
+            </div>
+
+
+
+            <!-- Alerts -->
+
+            <div class="panel">
+
+                <div class="panel-header">
+
+                    <div>
+
+                        <h3>
+                            🚨 Early Warning
+                        </h3>
+
+                        <p>
+                            Priority incidents
+                        </p>
+
+                    </div>
+
+                    <span
+                        id="alertBadge"
+                        class="panel-badge danger"
+                    >
+                        LIVE
+                    </span>
+
+                </div>
+
+
+                <div id="alertsContainer"></div>
+
+            </div>
+
+
+
+            <!-- Weather -->
+
+            <div class="panel">
+
+                <div class="panel-header">
+
+                    <div>
+
+                        <h3>
+                            🌦 Weather Intelligence
+                        </h3>
+
+                        <p>
+                            Environmental conditions
+                        </p>
+
+                    </div>
+
+                    <span class="panel-badge">
+                        DEMO
+                    </span>
+
+                </div>
+
+
+                <div class="weather-grid">
+
+                    <div class="weather-stat">
+
+                        <span>
+                            🌧️ Rain
+                        </span>
+
+                        <strong id="weatherRain">
+                            50
+                        </strong>
+
+                        <small>
+                            mm/hr
+                        </small>
+
+                    </div>
+
+
+                    <div class="weather-stat">
+
+                        <span>
+                            🌡️ Temp
+                        </span>
+
+                        <strong id="weatherTemp">
+                            29
+                        </strong>
+
+                        <small>
+                            °C
+                        </small>
+
+                    </div>
+
+
+                    <div class="weather-stat">
+
+                        <span>
+                            💧 Humidity
+                        </span>
+
+                        <strong id="weatherHumidity">
+                            84
+                        </strong>
+
+                        <small>
+                            %
+                        </small>
+
+                    </div>
+
+
+                    <div class="weather-stat">
+
+                        <span>
+                            💨 Wind
+                        </span>
+
+                        <strong id="weatherWind">
+                            14
+                        </strong>
+
+                        <small>
+                            km/h
+                        </small>
+
+                    </div>
+
+                </div>
+
+
+                <div
+                    id="weatherCondition"
+                    class="weather-condition"
+                >
+                    Loading...
+                </div>
+
+            </div>
+
+
+
+            <!-- IoT -->
+
+            <div class="panel sensor-panel">
+
+                <div class="panel-header">
+
+                    <div>
+
+                        <h3>
+                            📡 IoT Sensor Network
+                        </h3>
+
+                        <p>
+                            Drainage monitoring nodes
+                        </p>
+
+                    </div>
+
+                    <span
+                        id="sensorOnline"
+                        class="panel-badge success"
+                    >
+                        0 ONLINE
+                    </span>
+
+                </div>
+
+
+                <div
+                    id="sensorContainer"
+                    class="sensor-list"
+                ></div>
+
+            </div>
+
+
+        </section>
+
+
+
+        <!-- ==================================================
+             ACTION CENTER
+        =================================================== -->
+
+        <section class="action-grid">
+
+
+            <!-- What If -->
+
+            <div class="panel action-panel">
+
+                <div class="panel-header">
+
+                    <div>
+
+                        <h3>
+                            🧪 What-If Action Simulator
+                        </h3>
+
+                        <p>
+                            Test a drainage intervention
+                            before deployment
+                        </p>
+
+                    </div>
+
+                    <span class="panel-badge">
+                        DECISION SUPPORT
+                    </span>
+
+                </div>
+
+
+                <div class="whatif-content">
+
+                    <div class="whatif-select">
+
+                        <label>
+                            Select drainage zone
+                        </label>
+
+                        <select
+                            id="drainSelect"
+                        >
+                        </select>
+
+
+                        <label>
+                            Intervention
+                        </label>
+
+                        <select
+                            id="actionSelect"
+                        >
+
+                            <option value="clear">
+                                Clear blockage
+                            </option>
+
+                            <option value="pump">
+                                Deploy emergency pump
+                            </option>
+
+                            <option value="barrier">
+                                Deploy flood barrier
+                            </option>
+
+                        </select>
+
+
+                        <button
+                            id="simulateButton"
+                        >
+                            RUN SIMULATION
+                        </button>
+
+                    </div>
+
+
+                    <div
+                        id="whatifResult"
+                        class="whatif-result"
+                    >
+
+                        <div class="placeholder">
+
+                            Select a zone and run
+                            a scenario.
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- Safe Route -->
+
+            <div class="panel route-panel">
+
+                <div class="panel-header">
+
+                    <div>
+
+                        <h3>
+                            🛣️ Emergency Route Advisor
+                        </h3>
+
+                        <p>
+                            Flood-aware route guidance
+                        </p>
+
+                    </div>
+
+                    <span class="panel-badge">
+                        DEMO
+                    </span>
+
+                </div>
+
+
+                <div
+                    id="routeResult"
+                    class="route-result"
+                >
+
+                    <div class="route-icon">
+                        🛣️
+                    </div>
+
+                    <div>
+
+                        <strong>
+                            Route assessment ready
+                        </strong>
+
+                        <p>
+                            Toggle "Safe Route" on the
+                            map to visualize the
+                            recommended corridor.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <button
+                    id="routeButton"
+                    class="secondary-button"
+                >
+                    ANALYZE SAFEST ROUTE
+                </button>
+
+            </div>
+
+
+        </section>
+
+
+
+        <!-- ==================================================
+             CITIZEN REPORTS
+        =================================================== -->
+
+        <section class="panel report-panel">
+
+            <div class="panel-header">
+
+                <div>
+
+                    <h3>
+                        📱 Citizen Incident Reporting
+                    </h3>
+
+                    <p>
+                        Report flooding, blocked drains
+                        or infrastructure problems
+                    </p>
+
+                </div>
+
+                <span class="panel-badge">
+                    COMMUNITY
+                </span>
+
+            </div>
+
+
+            <div class="report-grid">
+
+
+                <div>
+
+                    <label>
+                        Incident type
+                    </label>
+
+                    <select id="reportType">
+
+                        <option>
+                            Street Flooding
+                        </option>
+
+                        <option>
+                            Blocked Drain
+                        </option>
+
+                        <option>
+                            Waterlogging
+                        </option>
+
+                        <option>
+                            Infrastructure Damage
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div>
+
+                    <label>
+                        Location
+                    </label>
+
+                    <input
+                        id="reportLocation"
+                        type="text"
+                        placeholder="e.g. College Street"
+                    >
+
+                </div>
+
+
+                <div class="report-description">
+
+                    <label>
+                        Description
+                    </label>
+
+                    <input
+                        id="reportDescription"
+                        type="text"
+                        placeholder="Briefly describe the issue"
+                    >
+
+                </div>
+
+
+                <button
+                    id="reportButton"
+                    class="report-button"
+                >
+                    SUBMIT REPORT
+                </button>
+
+            </div>
+
+
+            <div
+                id="reportStatus"
+                class="report-status"
+            ></div>
+
+        </section>
+
+
+
+        <!-- ==================================================
+             SYSTEM FOOTER
+        =================================================== -->
+
+        <footer>
+
+            <div>
+
+                FloodTwin • Urban Flood Intelligence
+
+            </div>
+
+            <div>
+
+                ⚠️ Prototype / Simulated Data
+
+            </div>
+
+        </footer>
+
+
+    </main>
+
+</div>
+
+
+
+<!-- ======================================================
+     LEAFLET
+======================================================= -->
+
+<script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
+</script>
+
+
+<!-- ======================================================
+     FLOODTWIN JAVASCRIPT
+======================================================= -->
+
+<script
+    src="{{ url_for('static', filename='script.js') }}">
+</script>
+
+
+</body>
+
+</html>

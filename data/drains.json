@@ -1,0 +1,146 @@
+[
+  {
+    "id": "D01",
+    "name": "Park Street Drain",
+    "capacity": 520,
+    "base_flow": 95,
+    "rain_factor": 260,
+    "blockage": 0.18,
+    "coordinates": [
+      [22.5535, 88.3525],
+      [22.5555, 88.3565]
+    ]
+  },
+  {
+    "id": "D02",
+    "name": "Esplanade Drain",
+    "capacity": 600,
+    "base_flow": 110,
+    "rain_factor": 285,
+    "blockage": 0.12,
+    "coordinates": [
+      [22.5620, 88.3510],
+      [22.5650, 88.3560]
+    ]
+  },
+  {
+    "id": "D03",
+    "name": "Sealdah Connector",
+    "capacity": 450,
+    "base_flow": 100,
+    "rain_factor": 250,
+    "blockage": 0.25,
+    "coordinates": [
+      [22.5665, 88.3690],
+      [22.5685, 88.3740]
+    ]
+  },
+  {
+    "id": "D04",
+    "name": "College Street Drain",
+    "capacity": 480,
+    "base_flow": 90,
+    "rain_factor": 275,
+    "blockage": 0.20,
+    "coordinates": [
+      [22.5740, 88.3620],
+      [22.5765, 88.3660]
+    ]
+  },
+  {
+    "id": "D05",
+    "name": "Bowbazar Drain",
+    "capacity": 550,
+    "base_flow": 115,
+    "rain_factor": 300,
+    "blockage": 0.16,
+    "coordinates": [
+      [22.5715, 88.3610],
+      [22.5745, 88.3655]
+    ]
+  },
+  {
+    "id": "D06",
+    "name": "Entally Drain",
+    "capacity": 420,
+    "base_flow": 105,
+    "rain_factor": 245,
+    "blockage": 0.28,
+    "coordinates": [
+      [22.5485, 88.3690],
+      [22.5515, 88.3740]
+    ]
+  },
+  {
+    "id": "D07",
+    "name": "Park Circus Drain",
+    "capacity": 500,
+    "base_flow": 125,
+    "rain_factor": 310,
+    "blockage": 0.30,
+    "coordinates": [
+      [22.5405, 88.3665],
+      [22.5445, 88.3715]
+    ]
+  },
+  {
+    "id": "D08",
+    "name": "Ballygunge Drain",
+    "capacity": 580,
+    "base_flow": 105,
+    "rain_factor": 270,
+    "blockage": 0.14,
+    "coordinates": [
+      [22.5295, 88.3655],
+      [22.5335, 88.3695]
+    ]
+  },
+  {
+    "id": "D09",
+    "name": "Gariahat Connector",
+    "capacity": 460,
+    "base_flow": 115,
+    "rain_factor": 290,
+    "blockage": 0.22,
+    "coordinates": [
+      [22.5195, 88.3655],
+      [22.5235, 88.3700]
+    ]
+  },
+  {
+    "id": "D10",
+    "name": "Tollygunge Drain",
+    "capacity": 650,
+    "base_flow": 120,
+    "rain_factor": 330,
+    "blockage": 0.10,
+    "coordinates": [
+      [22.4975, 88.3475],
+      [22.5020, 88.3520]
+    ]
+  },
+  {
+    "id": "D11",
+    "name": "Behala Connector",
+    "capacity": 500,
+    "base_flow": 110,
+    "rain_factor": 280,
+    "blockage": 0.24,
+    "coordinates": [
+      [22.4930, 88.3175],
+      [22.4970, 88.3220]
+    ]
+  },
+  {
+    "id": "D12",
+    "name": "New Alipore Drain",
+    "capacity": 620,
+    "base_flow": 100,
+    "rain_factor": 315,
+    "blockage": 0.13,
+    "coordinates": [
+      [22.5150, 88.3300],
+      [22.5190, 88.3350]
+    ]
+  }
+]
